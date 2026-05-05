@@ -1,0 +1,82 @@
+{
+  "agent": "ppo",
+  "timesteps": 500,
+  "fairness_lambda": 0.3,
+  "training_time_seconds": 35.4,
+  "rl_results": {
+    "mean_reward": 13.503350524572328,
+    "std_reward": 1.9921718628121674,
+    "repayment_rate": 0.6933333333333334,
+    "mean_rate": 0.24875,
+    "total_profit": 11097.12855,
+    "group_metrics": {
+      "urban_salaried": {
+        "mean_rate": 0.24939024390243902,
+        "repayment_rate": 0.8536585365853658,
+        "mean_profit": 144.78982560975606,
+        "count": 82
+      },
+      "rural_agricultural": {
+        "mean_rate": 0.2495238095238095,
+        "repayment_rate": 0.6285714285714286,
+        "mean_profit": 11.0425219047619,
+        "count": 105
+      },
+      "small_business": {
+        "mean_rate": 0.24782608695652175,
+        "repayment_rate": 0.6666666666666666,
+        "mean_profit": -5.468776811594216,
+        "count": 69
+      },
+      "informal_worker": {
+        "mean_rate": 0.2471590909090909,
+        "repayment_rate": 0.5909090909090909,
+        "mean_profit": -35.40355340909091,
+        "count": 44
+      }
+    },
+    "is_fair": false,
+    "fairness_violations": [
+      "Disparate impact violation: rural_agricultural ratio=0.74 (<0.8)",
+      "Disparate impact violation: small_business ratio=0.78 (<0.8)",
+      "Disparate impact violation: informal_worker ratio=0.69 (<0.8)"
+    ]
+  },
+  "baseline_results": {
+    "mean_reward": 11.45434241839996,
+    "std_reward": 2.01727513139103,
+    "repayment_rate": 0.7666666666666667,
+    "mean_rate": 0.15,
+    "total_profit": 55.362099999997724,
+    "group_metrics": {
+      "urban_salaried": {
+        "mean_rate": 0.15,
+        "repayment_rate": 0.88,
+        "mean_profit": 55.09722999999998,
+        "count": 100
+      },
+      "rural_agricultural": {
+        "mean_rate": 0.14999999999999997,
+        "repayment_rate": 0.6785714285714286,
+        "mean_profit": -38.67803839285715,
+        "count": 112
+      },
+      "small_business": {
+        "mean_rate": 0.15,
+        "repayment_rate": 0.75,
+        "mean_profit": -0.5048416666666782,
+        "count": 48
+      },
+      "informal_worker": {
+        "mean_rate": 0.15,
+        "repayment_rate": 0.75,
+        "mean_profit": -27.454704999999997,
+        "count": 40
+      }
+    },
+    "is_fair": false,
+    "fairness_violations": [
+      "Disparate impact violation: rural_agricultural ratio=0.77 (<0.8)"
+    ]
+  }
+}

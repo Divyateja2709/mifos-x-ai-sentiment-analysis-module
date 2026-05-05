@@ -1,0 +1,13 @@
+gymnasium==0.29.1
+stable-baselines3==2.3.0
+torch==2.9.0
+numpy
+pandas
+scikit-learn
+matplotlib
+seaborn
+flask==3.0.2
+flask-cors==4.0.0
+scipy
+tqdm
+joblib
