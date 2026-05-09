@@ -7,7 +7,7 @@ Calibrated to match realistic micro-loan dynamics from Mifos X data.
 
 import numpy as np
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Optional, Dict, Any
 
 
 # ── Demographic groups (for fairness analysis) ──────────────────────────────
@@ -84,7 +84,11 @@ def generate_client(client_id: int, rng: Optional[np.random.Generator] = None) -
     )
 
 
-def compute_repayment_probability(client: ClientProfile, interest_rate: float) -> float:
+def compute_repayment_probability(
+    client: ClientProfile,
+    interest_rate: float,
+    params: Optional[Dict[str, Any]] = None,
+) -> float:
     """
     Compute the probability that a client repays their loan given an interest rate.
 
@@ -98,20 +102,64 @@ def compute_repayment_probability(client: ClientProfile, interest_rate: float) -
     burden = (client.loan_amount_requested * interest_rate) / (client.income_monthly * 12 + 1e-6)
     burden = np.clip(burden, 0, 1)
 
-    # Coefficients (calibrated)
-    score = (
-        2.5 * client.credit_score
-        + 1.2 * income_norm
-        + 1.8 * client.past_repayment_rate
-        + 0.8 * client.employment_stability
-        - 3.0 * burden          # higher burden → less likely to repay
-        - 2.5 * (interest_rate - 0.10)  # higher rate penalty
-        - 0.5                   # bias term
+    # Default coefficients (can be overridden via `params`)
+    score = repayment_logit_score(
+        credit_score=client.credit_score,
+        income_norm=income_norm,
+        past_repayment_rate=client.past_repayment_rate,
+        employment_stability=client.employment_stability,
+        burden=burden,
+        interest_rate=interest_rate,
+        params=params,
     )
 
     prob = 1.0 / (1.0 + np.exp(-score))  # sigmoid
     return float(np.clip(prob, 0.01, 0.99))
 
+
+def repayment_logit_score(
+    *,
+    credit_score: float,
+    income_norm: float,
+    past_repayment_rate: float,
+    employment_stability: float,
+    burden: float,
+    interest_rate: float,
+    params: Optional[Dict[str, Any]] = None,
+) -> float:
+    """
+    Compute the raw logit score for repayment.
+
+    `params` format (all optional; defaults used if missing):
+      - intercept
+      - w_credit_score
+      - w_income_norm
+      - w_past_repayment_rate
+      - w_employment_stability
+      - w_burden
+      - w_interest_rate
+      - interest_rate_center
+    """
+    p = params or {}
+
+    intercept = float(p.get("intercept", -0.5))
+    w_credit = float(p.get("w_credit_score", 2.5))
+    w_income = float(p.get("w_income_norm", 1.2))
+    w_hist = float(p.get("w_past_repayment_rate", 1.8))
+    w_emp = float(p.get("w_employment_stability", 0.8))
+    w_burden = float(p.get("w_burden", -3.0))
+    w_rate = float(p.get("w_interest_rate", -2.5))
+    rate_center = float(p.get("interest_rate_center", 0.10))
+
+    return (
+        intercept
+        + w_credit * float(credit_score)
+        + w_income * float(income_norm)
+        + w_hist * float(past_repayment_rate)
+        + w_emp * float(employment_stability)
+        + w_burden * float(burden)
+        + w_rate * float(interest_rate - rate_center)
+    )
 
 def compute_institutional_profit(
     loan_amount: float,

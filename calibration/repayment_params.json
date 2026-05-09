@@ -1,0 +1,16 @@
+{
+  "intercept": -0.3648845454467633,
+  "w_credit_score": 2.148033120764645,
+  "w_income_norm": 1.3994835285536362,
+  "w_past_repayment_rate": 1.509709567294652,
+  "w_employment_stability": 0.6568785964461142,
+  "w_burden": -2.409664916748918,
+  "w_interest_rate": -2.791321091314873,
+  "interest_rate_center": 0.1,
+  "fit_report": {
+    "n_rows": 10000,
+    "repayment_rate": 0.7697,
+    "test_auc": 0.7107010857010857,
+    "test_log_loss": 0.48954952731969753
+  }
+}

@@ -12,6 +12,8 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 from typing import Optional, Tuple, Dict, Any
+import json
+from pathlib import Path
 
 from env.client_model import (
     ClientProfile,
@@ -50,6 +52,7 @@ class MicroLoanEnv(gym.Env):
         fairness_lambda: float = 0.3,
         economic_shock_prob: float = 0.05,
         render_mode: Optional[str] = None,
+        repayment_params_path: Optional[str] = None,
     ):
         super().__init__()
 
@@ -57,6 +60,7 @@ class MicroLoanEnv(gym.Env):
         self.fairness_lambda = fairness_lambda
         self.economic_shock_prob = economic_shock_prob
         self.render_mode = render_mode
+        self.repayment_params = self._maybe_load_repayment_params(repayment_params_path)
 
         # ── Spaces ──────────────────────────────────────────────────────────
         # Observation: 9-dim continuous client features
@@ -114,7 +118,10 @@ class MicroLoanEnv(gym.Env):
             shock_factor = self._rng.uniform(0.5, 0.8)  # reduce repayment prob
 
         # ── Simulate repayment ───────────────────────────────────────────────
-        repay_prob = compute_repayment_probability(client, interest_rate) * shock_factor
+        repay_prob = (
+            compute_repayment_probability(client, interest_rate, params=self.repayment_params)
+            * shock_factor
+        )
         repaid = bool(self._rng.random() < repay_prob)
 
         # ── Compute reward components ────────────────────────────────────────
@@ -178,6 +185,18 @@ class MicroLoanEnv(gym.Env):
     def _sample_client(self) -> ClientProfile:
         self._client_id_counter += 1
         return generate_client(self._client_id_counter, self._rng)
+
+    def _maybe_load_repayment_params(self, path: Optional[str]) -> Optional[Dict[str, Any]]:
+        if not path:
+            return None
+        p = Path(path)
+        if not p.exists():
+            raise FileNotFoundError(f"Repayment params not found: {path}")
+        with p.open("r", encoding="utf-8") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            raise ValueError("Repayment params JSON must be an object/dict")
+        return data
 
     def _compute_fairness_penalty(self, group: str, rate: float) -> float:
         """

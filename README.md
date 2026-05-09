@@ -42,6 +42,28 @@ python main.py --mode evaluate
 python main.py --mode api
 ```
 
+## Calibration (Historical Mifos-like Data)
+
+The environment can optionally use **calibrated repayment dynamics** fit from a historical loan outcomes CSV.
+
+1) Generate (or provide) a historical dataset:
+
+```bash
+python main.py --mode data
+```
+
+2) Fit repayment parameters (logistic model) and export JSON:
+
+```bash
+python -m calibration.calibrate --input data/historical_loans.csv --output calibration/repayment_params.json
+```
+
+3) Use the calibrated parameters in the environment (training/evaluation code can pass `repayment_params_path`):
+
+```bash
+python main.py --mode demo
+```
+
 ## Tech Stack
 - **Python 3.10+**
 - **Gymnasium** — RL environment
